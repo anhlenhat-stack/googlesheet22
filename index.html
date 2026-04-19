@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra cứu dữ liệu ngân hàng</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+      padding: 40px 36px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 16px;
+      color: #2d3748;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="date"]:focus {
+      border-color: #4299e1;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #3182ce;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      display: none;
+      text-align: center;
+      margin-top: 24px;
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .spinner.visible {
+      display: block;
+    }
+
+    .results {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .results.visible {
+      display: block;
+    }
+
+    .results-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a0aec0;
+      margin-bottom: 14px;
+    }
+
+    .result-card {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #718096;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: #fff5f5;
+      border: 1px solid #fc8181;
+      border-radius: 10px;
+      color: #c53030;
+      font-size: 14px;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .config-notice {
+      margin-top: 24px;
+      padding: 12px 16px;
+      background: #fffbeb;
+      border: 1px solid #f6e05e;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #975a16;
+      display: none;
+    }
+
+    .config-notice.visible {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="56" height="56" rx="14" fill="#EBF8FF" />
+        <path d="M14 22L28 14L42 22V38L28 46L14 38V22Z" fill="#4299E1" opacity="0.2" />
+        <path d="M14 22L28 14L42 22" stroke="#4299E1" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M14 22V38L28 46L42 38V22" stroke="#4299E1" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M28 14V46" stroke="#4299E1" stroke-width="2" stroke-dasharray="3 2" />
+        <path d="M14 22L42 38M42 22L14 38" stroke="#4299E1" stroke-width="1.5" opacity="0.4" />
+      </svg>
+    </div>
+
+    <h1>Tra cứu dữ liệu</h1>
+    <p class="subtitle">Nhập ngày để tra cứu thông tin từ Google Sheet</p>
+
+    <div class="config-notice" id="configNotice">
+      ⚠️ Chưa cấu hình Apps Script URL. Vui lòng xem hướng dẫn trong file <strong>HUONG_DAN.txt</strong>.
+    </div>
+
+    <label for="dateInput">Chọn ngày</label>
+    <input type="date" id="dateInput" />
+
+    <button id="searchBtn" onclick="search()">Tra cứu</button>
+
+    <div class="spinner" id="spinner">⏳ Đang lấy dữ liệu...</div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="results" id="results">
+      <div class="results-title">Kết quả</div>
+      <div class="result-card">
+        <span class="result-label" id="labelB">B2</span>
+        <span class="result-value" id="valueB">—</span>
+      </div>
+      <div class="result-card">
+        <span class="result-label" id="labelC">C2</span>
+        <span class="result-value" id="valueC">—</span>
+      </div>
+      <div class="result-card">
+        <span class="result-label" id="labelD">D2</span>
+        <span class="result-value" id="valueD">—</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // THAY THẾ URL NÀY bằng URL Web App từ Google Apps Script
+    // ========================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0_Wi-3HQ2QHXnx9cW-JT1Cdz1DVe4lCyuQc_yMuo8KkHJthjL93usWUT2U540bkpeFA/exec';
+    // ========================================================
+
+    window.onload = function () {
+      // Đặt ngày hôm nay làm mặc định
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('dateInput').value = today;
+
+      if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+        document.getElementById('configNotice').classList.add('visible');
+      }
+    };
+
+    function search() {
+      const dateInput = document.getElementById('dateInput').value;
+
+      if (!dateInput) {
+        showError('Vui lòng chọn ngày trước khi tra cứu.');
+        return;
+      }
+
+      if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+        showError('Chưa cấu hình Apps Script URL. Vui lòng làm theo hướng dẫn trong HUONG_DAN.txt.');
+        return;
+      }
+
+      // Format ngày: YYYY-MM-DD → DD/MM/YYYY cho Google Sheets
+      const parts = dateInput.split('-');
+      const formattedDate = parts[2] + '/' + parts[1] + '/' + parts[0];
+
+      hideError();
+      hideResults();
+      showSpinner();
+      document.getElementById('searchBtn').disabled = true;
+
+      // Dùng JSONP để tránh lỗi CORS
+      const callbackName = 'callback_' + Date.now();
+      const script = document.createElement('script');
+      const url = APPS_SCRIPT_URL
+        + '?action=write'
+        + '&date=' + encodeURIComponent(formattedDate)
+        + '&callback=' + callbackName;
+
+      let timeoutId = setTimeout(() => {
+        cleanup();
+        showError('Quá thời gian chờ. Vui lòng thử lại.');
+      }, 30000);
+
+      window[callbackName] = function (response) {
+        clearTimeout(timeoutId);
+        cleanup();
+        handleResponse(response);
+      };
+
+      function cleanup() {
+        document.getElementById('searchBtn').disabled = false;
+        hideSpinner();
+        if (script.parentNode) script.parentNode.removeChild(script);
+        delete window[callbackName];
+      }
+
+      script.onerror = function () {
+        clearTimeout(timeoutId);
+        cleanup();
+        showError('Không thể kết nối đến server. Kiểm tra lại URL Apps Script.');
+      };
+
+      script.src = url;
+      document.head.appendChild(script);
+    }
+
+    function handleResponse(response) {
+      if (!response.success) {
+        showError('Lỗi từ server: ' + (response.error || 'Không xác định'));
+        return;
+      }
+
+      const data = response.data;
+      document.getElementById('labelB').textContent = data.b2.label;
+      document.getElementById('valueB').textContent = data.b2.value || '(trống)';
+      document.getElementById('labelC').textContent = data.c2.label;
+      document.getElementById('valueC').textContent = data.c2.value || '(trống)';
+      document.getElementById('labelD').textContent = data.d2.label;
+      document.getElementById('valueD').textContent = data.d2.value || '(trống)';
+
+      showResults();
+    }
+
+    function showSpinner() { document.getElementById('spinner').classList.add('visible'); }
+    function hideSpinner() { document.getElementById('spinner').classList.remove('visible'); }
+    function showResults() { document.getElementById('results').classList.add('visible'); }
+    function hideResults() { document.getElementById('results').classList.remove('visible'); }
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = '❌ ' + msg;
+      box.classList.add('visible');
+    }
+    function hideError() { document.getElementById('errorBox').classList.remove('visible'); }
+
+    // Cho phép nhấn Enter để tra cứu
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') search();
+    });
+  </script>
+</body>
+
+</html>
